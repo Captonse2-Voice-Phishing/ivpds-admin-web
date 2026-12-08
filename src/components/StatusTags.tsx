@@ -1,7 +1,15 @@
 import { SyncOutlined } from '@ant-design/icons';
 import { Tag, Tooltip } from 'antd';
 import type { CSSProperties } from 'react';
-import type { AnalysisStatus, AnalysisSummary, CallSource, ReportStatus, RiskLevel, UserStatus } from '@/api/types';
+import type {
+  AnalysisStatus,
+  AnalysisSummary,
+  CallLanguage,
+  CallSource,
+  ReportStatus,
+  RiskLevel,
+  UserStatus,
+} from '@/api/types';
 import {
   ANALYSIS_STATUS_COLORS,
   ANALYSIS_STATUS_LABELS,
@@ -11,6 +19,7 @@ import {
   ROLE_LABELS,
   USER_STATUS_COLORS,
   USER_STATUS_LABELS,
+  callLanguageLabel,
   indicatorHint,
   indicatorLabel,
   riskColor,
@@ -62,6 +71,19 @@ export function ReportStatusTag({ status }: { status: ReportStatus }) {
 
 export function SourceTag({ source }: { source: CallSource }) {
   return <Tag>{CALL_SOURCE_LABELS[source] ?? source}</Tag>;
+}
+
+/** Ngôn ngữ cuộc gọi; có cảnh báo khi AI không chắc ngôn ngữ và đã dùng tiếng Việt. */
+export function LanguageTag({ language, analysis }: { language: CallLanguage; analysis: AnalysisSummary | null }) {
+  const label = callLanguageLabel(language, analysis?.language);
+  if (analysis?.languageConfirmationRequired) {
+    return (
+      <Tooltip title="AI không chắc cuộc gọi nói tiếng gì nên đã phân tích bằng tiếng Việt">
+        <Tag color="warning">{label} ?</Tag>
+      </Tooltip>
+    );
+  }
+  return <Tag color={analysis?.language === 'en' || language === 'en' ? 'geekblue' : undefined}>{label}</Tag>;
 }
 
 export function RoleTag({ role }: { role: string }) {
