@@ -1,6 +1,14 @@
 // Tên tiếng Việt và màu của mọi mã backend trả về. Các màn hình chỉ lấy từ đây, không tự viết lại.
 
-import type { AnalysisStatus, CallSource, ReportStatus, RiskLevel, UserStatus } from '@/api/types';
+import type {
+  AnalysedLanguage,
+  AnalysisStatus,
+  CallLanguage,
+  CallSource,
+  ReportStatus,
+  RiskLevel,
+  UserStatus,
+} from '@/api/types';
 import { RISK_COLORS, STATUS_COLORS } from '@/theme/theme';
 
 export const RISK_LEVELS: RiskLevel[] = ['HIGH', 'MEDIUM', 'LOW'];
@@ -66,6 +74,28 @@ export const CALL_SOURCE_LABELS: Record<CallSource, string> = {
   UPLOADED: 'Tải file lên',
   LIVE: 'Cuộc gọi trực tiếp',
 };
+
+// ---------------------------------------------------------------- ngôn ngữ cuộc gọi
+
+export const CALL_LANGUAGES: CallLanguage[] = ['vi', 'en', 'auto'];
+
+export const CALL_LANGUAGE_LABELS: Record<CallLanguage, string> = {
+  vi: 'Tiếng Việt',
+  en: 'Tiếng Anh',
+  auto: 'Tự nhận',
+};
+
+/**
+ * Ngôn ngữ hiển thị của một cuộc gọi: ngôn ngữ đã dùng để phân tích, ghi thêm "tự nhận" nếu người dùng chọn auto;
+ * chưa phân tích thì là ngôn ngữ người dùng chọn.
+ */
+export function callLanguageLabel(chosen: CallLanguage, analysed: AnalysedLanguage | null | undefined): string {
+  if (analysed) {
+    const label = CALL_LANGUAGE_LABELS[analysed];
+    return chosen === 'auto' ? `${label} (tự nhận)` : label;
+  }
+  return chosen === 'auto' ? 'Tự nhận (chưa xác định)' : CALL_LANGUAGE_LABELS[chosen] ?? chosen;
+}
 
 export const ROLE_LABELS: Record<string, string> = {
   ADMIN: 'Quản trị viên',

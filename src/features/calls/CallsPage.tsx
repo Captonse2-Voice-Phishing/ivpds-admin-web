@@ -3,12 +3,19 @@ import { Button, Card, DatePicker, Flex, Segmented, Select, Tag } from 'antd';
 import dayjs from 'dayjs';
 import { queryKeys, usersApi } from '@/api/admin';
 import type { ApiError } from '@/api/errors';
-import type { AdminUser, AnalysisStatus, RiskLevel } from '@/api/types';
+import type { AdminUser, AnalysisStatus, CallLanguage, RiskLevel } from '@/api/types';
 import { CallsTable } from '@/components/CallsTable';
 import { PageHeader } from '@/components/PageHeader';
 import { SearchBox } from '@/components/SearchBox';
 import { endOfDayIso, startOfDayIso } from '@/lib/format';
-import { ANALYSIS_STATUSES, ANALYSIS_STATUS_LABELS, RISK_LABELS, RISK_LEVELS } from '@/lib/labels';
+import {
+  ANALYSIS_STATUSES,
+  ANALYSIS_STATUS_LABELS,
+  CALL_LANGUAGES,
+  CALL_LANGUAGE_LABELS,
+  RISK_LABELS,
+  RISK_LEVELS,
+} from '@/lib/labels';
 import { oneOf, useUrlState } from '@/lib/useUrlState';
 import { useCallList } from './useCallList';
 
@@ -20,6 +27,7 @@ export function CallsPage() {
   const url = useUrlState();
   const riskLevel = oneOf<RiskLevel>(url.get('riskLevel'), RISK_LEVELS);
   const status = oneOf<AnalysisStatus>(url.get('status'), ANALYSIS_STATUSES);
+  const language = oneOf<CallLanguage>(url.get('language'), CALL_LANGUAGES);
   const callerNumber = url.get('callerNumber');
   const userId = url.get('userId');
   // Khoảng ngày trên URL là ngày theo giờ Việt Nam; đổi sang ISO UTC khi gọi API.
@@ -30,6 +38,7 @@ export function CallsPage() {
     {
       riskLevel,
       status,
+      language,
       callerNumber,
       userId,
       from: fromDate ? startOfDayIso(fromDate) : undefined,
@@ -46,7 +55,7 @@ export function CallsPage() {
     enabled: Boolean(userId),
   });
 
-  const hasFilters = Boolean(riskLevel || status || callerNumber || userId || fromDate || toDate);
+  const hasFilters = Boolean(riskLevel || status || language || callerNumber || userId || fromDate || toDate);
 
   return (
     <>
@@ -76,6 +85,17 @@ export function CallsPage() {
               options={ANALYSIS_STATUSES.map((s) => ({ value: s, label: ANALYSIS_STATUS_LABELS[s] }))}
               onChange={(value) => url.update({ status: value })}
             />
+            <Select<CallLanguage>
+              allowClear
+              placeholder="Ngôn ngữ"
+              style={{ width: 160 }}
+              value={language}
+              options={CALL_LANGUAGES.map((l) => ({
+                value: l,
+                label: l === 'auto' ? 'Tự nhận, chưa phân tích' : CALL_LANGUAGE_LABELS[l],
+              }))}
+              onChange={(value) => url.update({ language: value })}
+            />
             <DatePicker.RangePicker
               format="DD/MM/YYYY"
               allowEmpty={[true, true]}
@@ -93,6 +113,7 @@ export function CallsPage() {
                 url.update({
                   riskLevel: undefined,
                   status: undefined,
+                  language: undefined,
                   callerNumber: undefined,
                   userId: undefined,
                   from: undefined,

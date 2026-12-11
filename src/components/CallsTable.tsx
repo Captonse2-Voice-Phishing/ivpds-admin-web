@@ -8,7 +8,7 @@ import { formatDateTime, formatDuration } from '@/lib/format';
 import { riskColor } from '@/lib/labels';
 import { RISK_COLORS } from '@/theme/theme';
 import { DataTable } from './DataTable';
-import { CallRiskTag, IndicatorTags, SourceTag } from './StatusTags';
+import { CallRiskTag, IndicatorTags, LanguageTag, SourceTag } from './StatusTags';
 
 interface Props {
   query: UseQueryResult<PageResponse<AdminCall>, ApiError>;
@@ -57,6 +57,11 @@ export function CallsTable({ query, page, size, onPageChange, showOwner = true, 
       },
       { title: 'Số người gọi', key: 'callerNumber', render: (_, call) => <CallerNumber call={call} /> },
       { title: 'Nguồn', key: 'source', render: (_, call) => <SourceTag source={call.source} /> },
+      {
+        title: 'Ngôn ngữ',
+        key: 'language',
+        render: (_, call) => <LanguageTag language={call.language} analysis={call.analysis} />,
+      },
       { title: 'Thời lượng', key: 'duration', render: (_, call) => formatDuration(call.durationSeconds) },
       { title: 'Mức rủi ro', key: 'risk', render: (_, call) => <CallRiskTag analysis={call.analysis} /> },
       {

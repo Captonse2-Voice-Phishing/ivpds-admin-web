@@ -11,7 +11,7 @@ import { analysisErrorText, riskColor, riskLabel } from '@/lib/labels';
 import { BlacklistFormModal } from './BlacklistFormModal';
 import { CallerNumber } from './CallsTable';
 import { QueryError } from './QueryError';
-import { AnalysisStatusTag, CallRiskTag, IndicatorTags, SourceTag } from './StatusTags';
+import { AnalysisStatusTag, CallRiskTag, IndicatorTags, LanguageTag, SourceTag } from './StatusTags';
 
 function useCallDetail(callId: string | undefined) {
   return useQuery<AdminCall, ApiError>({
@@ -241,6 +241,11 @@ export function CallDetailView({ callId, renderHeader, fallbackHeader }: Props) 
             },
             { key: 'caller', label: 'Số người gọi', children: <CallerNumber call={call} /> },
             { key: 'source', label: 'Nguồn', children: <SourceTag source={call.source} /> },
+            {
+              key: 'language',
+              label: 'Ngôn ngữ',
+              children: <LanguageTag language={call.language} analysis={analysis} />,
+            },
             { key: 'createdAt', label: 'Thời điểm gửi', children: formatDateTime(call.createdAt) },
             { key: 'calledAt', label: 'Thời điểm cuộc gọi', children: formatDateTime(call.calledAt) },
             { key: 'duration', label: 'Thời lượng', children: formatDuration(call.durationSeconds) },

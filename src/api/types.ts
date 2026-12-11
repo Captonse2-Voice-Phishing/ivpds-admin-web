@@ -5,6 +5,10 @@ export type AnalysisStatus = 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED';
 export type CallSource = 'RECORDED' | 'UPLOADED' | 'LIVE';
 export type UserStatus = 'ACTIVE' | 'LOCKED';
 export type ReportStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+/** Ngôn ngữ người dùng chọn cho cuộc gọi; 'auto' là để AI service tự nhận. */
+export type CallLanguage = 'vi' | 'en' | 'auto';
+/** Ngôn ngữ thực sự dùng để phân tích. */
+export type AnalysedLanguage = 'vi' | 'en';
 
 /** Tham số phân trang gửi lên backend; `page` bắt đầu từ 0. */
 export interface PageParams {
@@ -121,6 +125,9 @@ export interface AnalysisDetails {
 export interface AnalysisSummary {
   id: string;
   status: AnalysisStatus;
+  language: AnalysedLanguage | null;
+  /** AI không chắc ngôn ngữ (người dùng chọn auto) nên đã dùng tiếng Việt. */
+  languageConfirmationRequired: boolean;
   errorCode: string | null;
   errorMessage: string | null;
   completedAt: string | null;
@@ -146,6 +153,7 @@ export interface AdminCall {
   callerBlacklisted: boolean;
   calledAt: string | null;
   source: CallSource;
+  language: CallLanguage;
   createdAt: string;
   durationSeconds: number | null;
   analysis: AnalysisSummary | null;
@@ -159,6 +167,8 @@ export interface CallListParams extends PageParams {
   from?: string;
   to?: string;
   callerNumber?: string;
+  /** vi / en: ngôn ngữ lần phân tích mới nhất đã dùng (chưa có thì ngôn ngữ đã chọn); auto: chọn auto, chưa phân tích. */
+  language?: CallLanguage;
 }
 
 // ---------------------------------------------------------------- người dùng
