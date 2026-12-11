@@ -158,6 +158,11 @@ export interface AdminCall {
   durationSeconds: number | null;
   analysis: AnalysisSummary | null;
   owner: CallOwner | null;
+  /**
+   * Chỉ có khi xem chi tiết một cuộc gọi: true khi người dùng đã gắn cuộc gọi vào một báo cáo (ở bất kỳ trạng thái
+   * nào), tức quản trị viên được nghe ghi âm.
+   */
+  audioReviewable?: boolean;
 }
 
 export interface CallListParams extends PageParams {

@@ -1,10 +1,24 @@
-import { CopyOutlined, StopOutlined } from '@ant-design/icons';
+import { CopyOutlined, DownloadOutlined, SoundOutlined, StopOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { App, Button, Card, Collapse, Descriptions, Empty, Flex, Progress, Result, Skeleton, Space, Typography } from 'antd';
-import { useState, type ReactNode } from 'react';
+import {
+  Alert,
+  App,
+  Button,
+  Card,
+  Collapse,
+  Descriptions,
+  Empty,
+  Flex,
+  Progress,
+  Result,
+  Skeleton,
+  Space,
+  Typography,
+} from 'antd';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { callsApi, queryKeys } from '@/api/admin';
-import type { ApiError } from '@/api/errors';
+import { toApiError, type ApiError } from '@/api/errors';
 import type { AdminCall, AnalysisSummary } from '@/api/types';
 import { formatDateTime, formatDuration, formatPercent } from '@/lib/format';
 import { analysisErrorText, riskColor, riskLabel } from '@/lib/labels';
@@ -176,9 +190,66 @@ interface Props {
 }
 
 /**
- * Nội dung chi tiết một cuộc gọi; dùng ở trang /calls/:callId và trong Drawer của trang Báo cáo.
- * Không có trình phát hay nút tải ghi âm: quản trị viên không được nghe ghi âm của người dùng.
+ * Ghi âm của cuộc gọi. Quản trị viên chỉ nghe được cuộc gọi mà người dùng đã gắn vào một báo cáo; file chỉ được tải
+ * (kèm token đăng nhập) khi bấm nghe, rồi phát từ bộ nhớ trình duyệt.
  */
+function AudioCard({ call }: { call: AdminCall }) {
+  const [url, setUrl] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Giải phóng file khỏi bộ nhớ khi đóng chi tiết hoặc chuyển sang cuộc gọi khác.
+  useEffect(() => {
+    return () => {
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [url]);
+
+  if (!call.audioReviewable) {
+    return (
+      <Card title="Ghi âm cuộc gọi">
+        <Typography.Text type="secondary">
+          Cuộc gọi này chưa được người dùng gắn vào báo cáo nào nên quản trị viên không nghe được ghi âm.
+        </Typography.Text>
+      </Card>
+    );
+  }
+
+  const load = () => {
+    setLoading(true);
+    setError(null);
+    callsApi
+      .audio(call.callId)
+      .then((blob) => setUrl(URL.createObjectURL(blob)))
+      .catch((e: unknown) => setError(toApiError(e).message))
+      .finally(() => setLoading(false));
+  };
+
+  return (
+    <Card title="Ghi âm cuộc gọi">
+      <Space direction="vertical" size={12} style={{ width: '100%' }}>
+        <Typography.Text type="secondary">
+          Người dùng đã gắn cuộc gọi này vào báo cáo, nên quản trị viên được nghe để xác minh.
+        </Typography.Text>
+        {url ? (
+          <>
+            <audio controls autoPlay src={url} style={{ width: '100%' }} aria-label="Ghi âm cuộc gọi" />
+            <Typography.Link href={url} download={`ghi-am-${call.callId}`}>
+              <DownloadOutlined /> Tải file (nếu trình duyệt không phát được)
+            </Typography.Link>
+          </>
+        ) : (
+          <Button type="primary" icon={<SoundOutlined />} loading={loading} onClick={load}>
+            Nghe ghi âm
+          </Button>
+        )}
+        {error && <Alert type="error" showIcon message={error} />}
+      </Space>
+    </Card>
+  );
+}
+
+/** Nội dung chi tiết một cuộc gọi; dùng ở trang /calls/:callId và trong Drawer của trang Báo cáo. */
 export function CallDetailView({ callId, renderHeader, fallbackHeader }: Props) {
   const query = useCallDetail(callId);
   const [blocking, setBlocking] = useState(false);
@@ -253,6 +324,8 @@ export function CallDetailView({ callId, renderHeader, fallbackHeader }: Props) 
           ]}
         />
       </Card>
+
+      <AudioCard key={call.callId} call={call} />
 
       <TranscriptCard transcript={analysis?.transcript} />
 
