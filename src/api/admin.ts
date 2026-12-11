@@ -31,6 +31,11 @@ export const callsApi = {
   list: (params: CallListParams) =>
     api.get<PageResponse<AdminCall>>('/admin/calls', { params }).then((r) => r.data),
   get: (callId: string) => api.get<AdminCall>(`/admin/calls/${callId}`).then((r) => r.data),
+  /** Ghi âm của cuộc gọi đã được người dùng gắn vào báo cáo; cuộc gọi khác trả 403 AUDIO_NOT_REPORTED. */
+  audio: (callId: string) =>
+    api
+      .get<Blob>(`/admin/calls/${callId}/audio`, { responseType: 'blob', timeout: 120_000 })
+      .then((r) => r.data),
 };
 
 export const usersApi = {

@@ -30,6 +30,9 @@ const MESSAGES: Record<string, string> = {
   UNKNOWN_INDICATOR_CODE: 'Loại dấu hiệu không hợp lệ',
   PATTERN_TOO_SHORT: 'Cụm từ cần ít nhất hai từ',
   INVALID_TIME_ZONE: 'Múi giờ không hợp lệ',
+  AUDIO_NOT_REPORTED: 'Chỉ nghe được ghi âm của cuộc gọi đã được người dùng gắn vào báo cáo',
+  AUDIO_OBJECT_MISSING: 'Cuộc gọi không còn file ghi âm',
+  STORAGE_UNAVAILABLE: 'Kho lưu trữ ghi âm đang không truy cập được, vui lòng thử lại',
 };
 
 /** Câu hiển thị cho một mã lỗi; mã lạ, lỗi hệ thống và lỗi mạng dùng câu chung kèm mã tra cứu. */

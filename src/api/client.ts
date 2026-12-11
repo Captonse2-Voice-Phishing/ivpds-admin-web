@@ -63,7 +63,23 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+/**
+ * Request tải file (responseType 'blob') nhận cả phản hồi lỗi dưới dạng Blob; đọc lại thành JSON để lấy được mã
+ * lỗi của backend.
+ */
+async function readBlobErrorBody(error: AxiosError): Promise<void> {
+  const response = error.response;
+  if (response && typeof Blob !== 'undefined' && response.data instanceof Blob) {
+    try {
+      response.data = JSON.parse(await response.data.text()) as unknown;
+    } catch {
+      // Không phải JSON: giữ nguyên, toApiError dùng mã theo HTTP status.
+    }
+  }
+}
+
 api.interceptors.response.use(undefined, async (error: AxiosError) => {
+  await readBlobErrorBody(error);
   const config = error.config as RetriableConfig | undefined;
   if (error.response?.status !== 401 || !config || config._retried) {
     throw toApiError(error);

@@ -124,3 +124,42 @@ describe('làm mới token khi gặp 401', () => {
     expect(refreshCalls).toBe(0);
   });
 });
+
+describe('tải file (responseType blob)', () => {
+  beforeEach(() => {
+    storage.clear();
+    tokenStore.set({ accessToken: 'access', refreshToken: 'refresh' });
+  });
+
+  it('phản hồi lỗi dạng Blob vẫn đọc được mã lỗi của backend', async () => {
+    api.defaults.adapter = fakeAdapter(() => ({
+      status: 403,
+      data: new Blob([JSON.stringify({ code: 'AUDIO_NOT_REPORTED', requestId: 'r4' })], {
+        type: 'application/json',
+      }),
+    }));
+
+    await expect(api.get('/admin/calls/x/audio', { responseType: 'blob' })).rejects.toMatchObject({
+      code: 'AUDIO_NOT_REPORTED',
+      status: 403,
+      message: 'Chỉ nghe được ghi âm của cuộc gọi đã được người dùng gắn vào báo cáo',
+    });
+  });
+
+  it('Blob lỗi không phải JSON thì dùng mã theo HTTP status', async () => {
+    api.defaults.adapter = fakeAdapter(() => ({ status: 502, data: new Blob(['Bad gateway']) }));
+
+    await expect(api.get('/admin/calls/x/audio', { responseType: 'blob' })).rejects.toMatchObject({
+      code: 'INTERNAL_ERROR',
+      status: 502,
+    });
+  });
+
+  it('tải thành công thì trả nguyên file', async () => {
+    const audio = new Blob([new Uint8Array([1, 2, 3])], { type: 'audio/mpeg' });
+    api.defaults.adapter = fakeAdapter(() => ({ status: 200, data: audio }));
+
+    const response = await api.get<Blob>('/admin/calls/x/audio', { responseType: 'blob' });
+    expect(response.data).toBe(audio);
+  });
+});
