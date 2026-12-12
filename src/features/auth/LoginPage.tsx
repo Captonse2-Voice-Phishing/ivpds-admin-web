@@ -51,6 +51,9 @@ export function LoginPage() {
       <div style={{ textAlign: 'center', marginTop: 16 }}>
         <Link to="/forgot-password">Quên mật khẩu?</Link>
       </div>
+      <div style={{ textAlign: 'center', marginTop: 8 }}>
+        <Link to="/register">Đăng ký tài khoản quản trị</Link>
+      </div>
     </AuthCard>
   );
 }

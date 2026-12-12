@@ -62,6 +62,12 @@ export interface LoginRequest {
   password: string;
 }
 
+export interface RegisterAdminRequest {
+  email: string;
+  password: string;
+  fullName: string;
+}
+
 export interface ResetPasswordRequest {
   email: string;
   code: string;

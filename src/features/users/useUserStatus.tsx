@@ -5,7 +5,7 @@ import { queryKeys, usersApi } from '@/api/admin';
 import type { ApiError } from '@/api/errors';
 import type { AdminUser, UserStatus } from '@/api/types';
 
-/** Khóa (có xác nhận) và mở khóa tài khoản; dùng ở danh sách và trang chi tiết người dùng. */
+/** Khóa (có xác nhận) và mở khóa tài khoản (tài khoản quản trị thì phải xác nhận, vì đó cũng là duyệt quyền); dùng ở danh sách và trang chi tiết người dùng. */
 export function useUserStatus() {
   const { message, modal } = App.useApp();
   const queryClient = useQueryClient();
@@ -39,7 +39,21 @@ export function useUserStatus() {
     });
   };
 
-  const unlock = (user: AdminUser) => mutation.mutate({ id: user.id, status: 'ACTIVE' });
+  const unlock = (user: AdminUser) => {
+    if (!user.roles.includes('ADMIN')) {
+      mutation.mutate({ id: user.id, status: 'ACTIVE' });
+      return;
+    }
+    modal.confirm({
+      title: `Cho ${user.email} làm quản trị viên?`,
+      icon: <ExclamationCircleFilled />,
+      content:
+        'Tài khoản này sẽ có toàn quyền quản trị: xem người dùng và cuộc gọi, sửa danh sách đen, khóa tài khoản khác. Chỉ duyệt khi bạn biết rõ người đăng ký.',
+      okText: 'Duyệt',
+      cancelText: 'Hủy',
+      onOk: () => mutation.mutateAsync({ id: user.id, status: 'ACTIVE' }).catch(() => undefined),
+    });
+  };
 
   return { lock, unlock, pendingId: mutation.isPending ? mutation.variables?.id : undefined };
 }
