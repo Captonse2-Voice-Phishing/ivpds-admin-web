@@ -13,6 +13,7 @@ const CallDetailPage = lazy(() => import('@/features/calls/CallDetailPage').then
 const CallsPage = lazy(() => import('@/features/calls/CallsPage').then((m) => ({ default: m.CallsPage })));
 const DashboardPage = lazy(() => import('@/features/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage })));
 const PatternsPage = lazy(() => import('@/features/patterns/PatternsPage').then((m) => ({ default: m.PatternsPage })));
+const RegisterAdminPage = lazy(() => import('@/features/auth/RegisterAdminPage').then((m) => ({ default: m.RegisterAdminPage })));
 const ReportsPage = lazy(() => import('@/features/reports/ReportsPage').then((m) => ({ default: m.ReportsPage })));
 const UserDetailPage = lazy(() => import('@/features/users/UserDetailPage').then((m) => ({ default: m.UserDetailPage })));
 const UsersPage = lazy(() => import('@/features/users/UsersPage').then((m) => ({ default: m.UsersPage })));
@@ -24,6 +25,7 @@ export function AppRoutes() {
       <Route element={<GuestOnly />}>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/register" element={<RegisterAdminPage />} />
       </Route>
       <Route element={<RequireAuth />}>
         <Route element={<AppLayout />}>

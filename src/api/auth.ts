@@ -1,8 +1,12 @@
 import { api, publicApi } from './client';
-import type { AuthResponse, ChangePasswordRequest, LoginRequest, ResetPasswordRequest } from './types';
+import type { AuthResponse, ChangePasswordRequest, LoginRequest, RegisterAdminRequest, ResetPasswordRequest } from './types';
 
 export const authApi = {
   login: (body: LoginRequest) => publicApi.post<AuthResponse>('/auth/login', body).then((r) => r.data),
+
+  /** Đăng ký tài khoản quản trị: luôn chờ một quản trị viên khác duyệt, không có token. */
+  registerAdmin: (body: RegisterAdminRequest) =>
+    publicApi.post<void>('/auth/register-admin', body).then(() => undefined),
 
   /** Thu hồi refresh token. Backend luôn trả 204. */
   logout: (refreshToken: string) => publicApi.post<void>('/auth/logout', { refreshToken }).then(() => undefined),
