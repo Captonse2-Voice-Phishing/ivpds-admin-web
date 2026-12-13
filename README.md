@@ -47,3 +47,8 @@ src/
 - Backend đánh số trang từ 0, giao diện từ 1; chỉ đổi ở `src/api/pagination.ts`.
 - Không có trình phát hay nút tải ghi âm: quản trị viên không được nghe ghi âm của người dùng.
 - Không đưa `.env`, token hay mật khẩu vào git.
+
+## Ghi chú triển khai nhanh
+
+- Đảm bảo service Backend IVPDS đang chạy trước khi khởi động giao diện quản trị.
+- Kiểm tra file `.env` (sao chép từ `.env.example`) nếu cần trỏ `VITE_BACKEND_URL` sang cổng khác mặc định.
